@@ -1,0 +1,59 @@
+﻿{% extends 'base.html' %}
+{% block title %}Suivi des étudiants{% endblock %}
+{% block breadcrumb %}Suivi pédagogique{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'cours-detail' cours.pk %}" class="muted d-inline-block mb-3">
+    <i class="bi bi-arrow-left"></i> Retour au cours
+</a>
+
+<div class="mb-4">
+    <h2 class="page-title">Suivi des étudiants</h2>
+    <p class="muted">{{ cours.titre }}</p>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Étudiant</th>
+                    <th>Devoirs rendus</th>
+                    <th>Progression</th>
+                    <th>Moyenne</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in lignes %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ ligne.etudiant.get_full_name|default:ligne.etudiant.username }}</div>
+                        <small class="muted">{{ ligne.etudiant.email }}</small>
+                    </td>
+                    <td>{{ ligne.rendus }} / {{ ligne.total }}</td>
+                    <td style="min-width:150px">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>{{ ligne.progression }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width:{{ ligne.progression }}%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if ligne.moyenne is not None %}
+                            <strong>{{ ligne.moyenne|floatformat:2 }}/20</strong>
+                        {% else %}
+                            <span class="muted">Non noté</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center py-5 muted">Aucun étudiant inscrit à ce cours.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Mon profil{% endblock %}
+{% block breadcrumb %}Mon profil{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Mon profil</h1>
+<p class="muted mb-4">Gérez vos informations et votre mot de passe.</p>
+
+<div class="row g-4">
+
+  <div class="col-lg-4">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="avatar mx-auto mb-3" style="width:80px;height:80px;font-size:32px">
+          {{ user.username|first|upper }}
+        </div>
+        <h4 class="mb-1">{{ user.get_full_name|default:user.username }}</h4>
+        <span class="badge text-bg-primary mb-2">{{ user.get_role_display }}</span>
+        <p class="muted mb-1">@{{ user.username }}</p>
+        <p class="muted small mb-3">Inscrit depuis le {{ user.date_joined|date:"d/m/Y" }}</p>
+
+        {% if stats %}
+        <div class="row g-2">
+          {% for label, valeur in stats %}
+            <div class="col-6">
+              <div class="border rounded-3 p-2">
+                <div class="fs-4 fw-bold">{{ valeur }}</div>
+                <div class="muted small">{{ label }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-person"></i> Informations personnelles</h5>
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for champ in form_infos %}
+              <div class="col-md-6">
+                <label class="form-label">{{ champ.label }}</label>
+                {{ champ }}
+                {% for erreur in champ.errors %}
+                  <div class="text-danger small">{{ erreur }}</div>
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <button name="enregistrer_infos" class="btn btn-primary mt-3">Enregistrer</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-shield-lock"></i> Changer le mot de passe</h5>
+        <form method="post">
+          {% csrf_token %}
+          {% for champ in form_mdp %}
+            <div class="mb-3">
+              <label class="form-label">{{ champ.label }}</label>
+              {{ champ }}
+              {% for erreur in champ.errors %}
+                <div class="text-danger small">{{ erreur }}</div>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <button name="changer_mdp" class="btn btn-primary">Modifier le mot de passe</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

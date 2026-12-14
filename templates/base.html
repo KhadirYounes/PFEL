@@ -1,0 +1,321 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}LearnSpace{% endblock %} | LearnSpace</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #3157d5;
+            --primary-dark: #2443ad;
+            --bg: #f5f7fb;
+            --text: #202b45;
+            --muted: #8490a5;
+            --border: #e9edf5;
+            --sidebar: 250px;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", sans-serif;
+            font-size: 14px;
+        }
+
+        a { text-decoration: none; }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar);
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 25px 18px;
+            z-index: 1000;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 40px;
+            padding-left: 12px;
+        }
+
+        .nav-label {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 25px 0 10px;
+        }
+
+        .side-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 5px;
+            color: #66728b;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .side-link:hover, .side-link.active {
+            background: #edf1ff;
+            color: var(--primary);
+        }
+
+        .side-link i { font-size: 18px; }
+
+        .main {
+            margin-left: var(--sidebar);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 35px;
+        }
+
+        .content {
+            padding: 35px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .card {
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            box-shadow: 0 3px 15px rgba(30,50,90,.035);
+        }
+
+        .card-body { padding: 23px; }
+
+        .page-title {
+            font-weight: 800;
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .muted { color: var(--muted); }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        .stat-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #edf1ff;
+            color: var(--primary);
+            font-size: 21px;
+        }
+
+        .course-card {
+            transition: transform .2s, box-shadow .2s;
+            height: 100%;
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(30,50,90,.09);
+        }
+
+        .form-control, .form-select {
+            border-radius: 9px;
+            padding: 11px 13px;
+            border-color: #dfe4ed;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 .2rem rgba(49,87,213,.1);
+        }
+
+        .table th {
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            font-weight: 700;
+            padding: 16px;
+        }
+
+        .table td { padding: 16px; vertical-align: middle; }
+
+        .progress {
+            height: 8px;
+            background: #edf0f6;
+            border-radius: 20px;
+        }
+
+        .progress-bar { background: var(--primary); }
+
+        .resource {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #edf1ff;
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: 12px;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand { margin-bottom: 10px; }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+            }
+
+            .nav-label { display: none; }
+
+            .side-link {
+                padding: 9px;
+                font-size: 12px;
+            }
+
+            .main { margin-left: 0; }
+
+            .topbar { padding: 0 15px; height: 65px; }
+
+            .content { padding: 20px 14px; }
+        }
+    </style>
+</head>
+
+<body>
+
+{% if user.is_authenticated %}
+
+<div class="sidebar">
+    <div class="brand">
+        <i class="bi bi-mortarboard-fill"></i> LearnSpace
+    </div>
+
+    <nav>
+        <div class="nav-label">MENU PRINCIPAL</div>
+
+        <a href="{% url 'tableau-de-bord' %}" class="side-link">
+            <i class="bi bi-grid"></i> Tableau de bord
+        </a>
+
+        {% if user.est_etudiant %}
+        <a href="{% url 'catalogue' %}" class="side-link">
+            <i class="bi bi-collection"></i> Catalogue
+        </a>
+        {% endif %}
+
+        {% if user.est_enseignant %}
+        <a href="{% url 'cours-nouveau' %}" class="side-link">
+            <i class="bi bi-plus-circle"></i> Nouveau cours
+        </a>
+        {% endif %}
+
+        {% if user.est_admin %}
+        <a href="/admin/" class="side-link">
+            <i class="bi bi-gear"></i> Administration
+        </a>
+        {% endif %}
+
+        <div class="nav-label">COMPTE</div>
+
+        <a href="{% url 'profil' %}" class="side-link">
+            <i class="bi bi-person-circle"></i> Mon espace
+        </a>
+
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="side-link border-0 bg-transparent w-100 text-start">
+                <i class="bi bi-box-arrow-right"></i> Déconnexion
+            </button>
+        </form>
+    </nav>
+</div>
+
+{% endif %}
+
+<div class="main">
+
+    {% if user.is_authenticated %}
+    <header class="topbar">
+        <div>
+            <span class="muted">Espace personnel / </span>
+            <strong>{% block breadcrumb %}Tableau de bord{% endblock %}</strong>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <div class="text-end d-none d-sm-block">
+                <div class="fw-bold">{{ user.get_full_name|default:user.username }}</div>
+                <small class="muted">{{ user.get_role_display }}</small>
+            </div>
+            <div class="avatar">
+                {{ user.username|first|upper }}
+            </div>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="content">
+
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

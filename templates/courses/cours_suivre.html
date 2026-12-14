@@ -1,0 +1,124 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ cours.titre }}{% endblock %}
+{% block breadcrumb %}Apprentissage{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'tableau-de-bord' %}" class="muted d-inline-block mb-3">
+    <i class="bi bi-arrow-left"></i> Mes formations
+</a>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <span class="badge text-bg-primary mb-2">Ma formation</span>
+        <h2 class="page-title">{{ cours.titre }}</h2>
+        <p class="muted">{{ cours.description }}</p>
+        <div class="small muted">
+            <i class="bi bi-person"></i>
+            Enseignant : {{ cours.enseignant.get_full_name|default:cours.enseignant.username }}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4">Contenu pédagogique</h5>
+
+                {% for module in modules %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <h6 class="fw-bold">
+                        <span class="badge text-bg-primary me-2">{{ module.ordre }}</span>
+                        {{ module.titre }}
+                    </h6>
+
+                    {% for r in module.ressources.all %}
+                    <div class="resource">
+                        <div>
+                            <strong>{{ r.titre }}</strong>
+                            <div class="small muted">{{ r.get_type_display }}</div>
+                        </div>
+
+                        {% if r.fichier %}
+                        <a href="{{ r.fichier.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-download"></i> Télécharger
+                        </a>
+                        {% elif r.url %}
+                        <a href="{{ r.url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-play-circle"></i> Consulter
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="small muted">Aucune ressource disponible.</p>
+                    {% endfor %}
+                </div>
+                {% empty %}
+                <p class="muted">Le contenu pédagogique sera bientôt disponible.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="fw-bold mb-4">Mes devoirs</h5>
+
+                {% for item in devoirs %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <p class="mb-2">{{ item.devoir.consigne }}</p>
+
+                    <small class="muted">
+                        Échéance : {{ item.devoir.date_limite|date:"d/m/Y H:i" }}
+                    </small>
+
+                    {% if item.soumission %}
+                    <div class="mt-3">
+                        <span class="badge text-bg-success">Devoir rendu</span>
+                        <p class="small mt-2 mb-1">
+                            Déposé le {{ item.soumission.date_depot|date:"d/m/Y H:i" }}
+                        </p>
+                        <a href="{{ item.soumission.fichier.url }}" target="_blank" class="small">
+                            Voir mon fichier
+                        </a>
+
+                        {% if item.soumission.note is not None %}
+                        <div class="alert alert-success mt-3 mb-0">
+                            Note : <strong>{{ item.soumission.note }}/20</strong>
+                            {% if item.soumission.commentaire %}
+                            <p class="mb-0 mt-2 small">{{ item.soumission.commentaire }}</p>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <p class="small muted mt-2 mb-0">En attente de correction.</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if item.ferme and not item.soumission %}
+                    <p class="text-danger small mt-3">Date limite dépassée.</p>
+                    {% endif %}
+
+                    {% if item.peut_rendre %}
+                    <form method="post" enctype="multipart/form-data"
+                          action="{% url 'devoir-rendre' cours.pk item.devoir.pk %}"
+                          class="mt-3">
+                        {% csrf_token %}
+                        {{ soumission_form.as_p }}
+                        <button class="btn btn-primary w-100">
+                            <i class="bi bi-upload"></i> Envoyer mon devoir
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="muted">Aucun devoir disponible.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

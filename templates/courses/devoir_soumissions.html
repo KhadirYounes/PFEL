@@ -1,0 +1,76 @@
+﻿{% extends 'base.html' %}
+{% block title %}Correction des devoirs{% endblock %}
+{% block breadcrumb %}Évaluation{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'cours-detail' cours.pk %}" class="muted d-inline-block mb-3">
+    <i class="bi bi-arrow-left"></i> Retour au cours
+</a>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <span class="badge text-bg-primary mb-2">Évaluation</span>
+        <h2 class="page-title">Correction des devoirs</h2>
+        <p class="muted">{{ cours.titre }}</p>
+        <hr>
+        <strong>Consigne :</strong>
+        <p class="mb-2">{{ devoir.consigne }}</p>
+        <small class="muted">Date limite : {{ devoir.date_limite|date:"d/m/Y H:i" }}</small>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% for soumission, form in lignes %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between flex-wrap gap-3 mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            {{ soumission.etudiant.get_full_name|default:soumission.etudiant.username }}
+                        </h5>
+                        <small class="muted">{{ soumission.etudiant.email }}</small>
+                    </div>
+                    <div>
+                        {% if soumission.note is not None %}
+                        <span class="badge text-bg-success">Noté : {{ soumission.note }}/20</span>
+                        {% else %}
+                        <span class="badge text-bg-warning">En attente</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <p class="small muted">
+                    Déposé le {{ soumission.date_depot|date:"d/m/Y à H:i" }}
+                </p>
+
+                <a href="{{ soumission.fichier.url }}" target="_blank" class="btn btn-outline-primary btn-sm mb-3">
+                    <i class="bi bi-file-earmark-arrow-down"></i> Consulter la copie
+                </a>
+
+                <form method="post" action="{% url 'soumission-noter' cours.pk devoir.pk soumission.pk %}">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-3">{{ form.note.label_tag }}{{ form.note }}</div>
+                        <div class="col-md-9">{{ form.commentaire.label_tag }}{{ form.commentaire }}</div>
+                    </div>
+                    <button class="btn btn-primary mt-3">
+                        <i class="bi bi-check-circle"></i> Enregistrer la note
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card"><div class="card-body text-center py-5">
+            <i class="bi bi-inbox display-4 text-primary"></i>
+            <h5 class="mt-3">Aucune soumission</h5>
+            <p class="muted">Les étudiants n'ont pas encore rendu ce devoir.</p>
+        </div></div>
+    </div>
+    {% endfor %}
+</div>
+
+{% endblock %}

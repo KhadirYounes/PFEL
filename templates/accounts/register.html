@@ -1,0 +1,54 @@
+﻿{% extends 'base.html' %}
+{% block title %}Inscription{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center align-items-center" style="min-height:75vh">
+    <div class="col-md-7 col-lg-6">
+        <div class="text-center mb-4">
+            <div class="stat-icon mx-auto mb-3" style="width:65px;height:65px;font-size:28px">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <h2 class="fw-bold">Créer un compte</h2>
+            <p class="muted">Rejoignez notre plateforme d'apprentissage.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text|safe }}</div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <button class="btn btn-primary w-100 py-2 mt-2">
+                        Créer mon compte <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+
+                <p class="text-center mt-4 mb-0 muted">
+                    Déjà inscrit ?
+                    <a href="{% url 'login' %}" class="fw-bold">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

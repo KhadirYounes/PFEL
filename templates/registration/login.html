@@ -1,0 +1,53 @@
+﻿{% extends 'base.html' %}
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center align-items-center" style="min-height:75vh">
+    <div class="col-md-6 col-lg-5">
+        <div class="text-center mb-4">
+            <div class="stat-icon mx-auto mb-3" style="width:65px;height:65px;font-size:30px">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <h2 class="fw-bold">Bienvenue sur LearnSpace</h2>
+            <p class="muted">Connectez-vous à votre espace d'apprentissage.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4">Connexion</h5>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        Identifiant ou mot de passe incorrect.
+                    </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nom d'utilisateur</label>
+                        {{ form.username }}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Mot de passe</label>
+                        {{ form.password }}
+                    </div>
+
+                    <button class="btn btn-primary w-100 py-2">
+                        Se connecter <i class="bi bi-arrow-right"></i>
+                    </button>
+                </form>
+
+                <p class="text-center mt-4 mb-0 muted">
+                    Pas encore de compte ?
+                    <a href="{% url 'inscription' %}" class="fw-bold">Créer un compte</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

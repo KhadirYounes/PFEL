@@ -1,0 +1,248 @@
+﻿{% extends 'base.html' %}
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="page-title">Bonjour {{ user.first_name|default:user.username }} 👋</h2>
+    <p class="muted">Bienvenue dans votre espace LearnSpace.</p>
+</div>
+
+{% if user.est_etudiant %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h5 class="fw-bold">Mes formations</h5>
+    <a href="{% url 'catalogue' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Explorer les cours
+    </a>
+</div>
+
+<div class="row g-3">
+    {% for s in suivi %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card course-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="stat-icon"><i class="bi bi-book"></i></div>
+                    <span class="badge text-bg-primary">{{ s.progression }}%</span>
+                </div>
+
+                <h5 class="fw-bold">{{ s.cours.titre }}</h5>
+
+                <p class="muted small">
+                    <i class="bi bi-person"></i>
+                    {{ s.cours.enseignant.get_full_name|default:s.cours.enseignant.username }}
+                </p>
+
+                <div class="d-flex justify-content-between small mb-2">
+                    <span>Progression</span>
+                    <strong>{{ s.progression }}%</strong>
+                </div>
+
+                <div class="progress mb-3">
+                    <div class="progress-bar" style="width:{{ s.progression }}%"></div>
+                </div>
+
+                <div class="d-flex justify-content-between small mb-3">
+                    <span class="muted">Devoirs rendus</span>
+                    <strong>{{ s.rendus }}/{{ s.total }}</strong>
+                </div>
+
+                <div class="small mb-3">
+                    Moyenne :
+                    <strong>
+                        {% if s.moyenne is not None %}
+                            {{ s.moyenne|floatformat:2 }}/20
+                        {% else %}
+                            Non disponible
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <a href="{% url 'cours-suivre' s.cours.pk %}" class="btn btn-outline-primary w-100">
+                    Continuer <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-journal-bookmark display-4 text-primary"></i>
+                <h5 class="mt-3">Aucun cours pour le moment</h5>
+                <p class="muted">Explorez le catalogue pour commencer votre apprentissage.</p>
+                <a href="{% url 'catalogue' %}" class="btn btn-primary">Découvrir les cours</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% elif user.est_enseignant %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold">Mes cours</h5>
+        <p class="muted">Gérez vos formations et vos étudiants.</p>
+    </div>
+    <a href="{% url 'cours-nouveau' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Créer un cours
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card"><div class="card-body d-flex align-items-center gap-3">
+            <div class="stat-icon"><i class="bi bi-book"></i></div>
+            <div><h3 class="fw-bold mb-0">{{ mes_cours|length }}</h3><small class="muted">Mes cours</small></div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead><tr><th>Formation</th><th>Statut</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for c in mes_cours %}
+            <tr>
+                <td class="fw-bold">{{ c.titre }}</td>
+                <td>
+                    <span class="badge text-bg-{% if c.statut == 'publie' %}success{% elif c.statut == 'archive' %}secondary{% else %}warning{% endif %}">
+                        {{ c.get_statut_display }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'cours-detail' c.pk %}" class="btn btn-sm btn-outline-primary">
+                        Gérer <i class="bi bi-arrow-right"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center py-4 muted">Vous n'avez pas encore créé de cours.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+
+<h4 class="fw-bold mb-4">Vue d'ensemble</h4>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4">
+        <div class="card"><div class="card-body">
+            <div class="stat-icon mb-3"><i class="bi bi-people"></i></div>
+            <h3 class="fw-bold">{{ nb_etudiants }}</h3>
+            <small class="muted">Étudiants</small>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card"><div class="card-body">
+            <div class="stat-icon mb-3"><i class="bi bi-person-video3"></i></div>
+            <h3 class="fw-bold">{{ nb_enseignants }}</h3>
+            <small class="muted">Enseignants</small>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card"><div class="card-body">
+            <div class="stat-icon mb-3"><i class="bi bi-journal-text"></i></div>
+            <h3 class="fw-bold">{{ nb_cours }}</h3>
+            <small class="muted">Cours</small>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card"><div class="card-body">
+            <div class="stat-icon mb-3"><i class="bi bi-check-circle"></i></div>
+            <h3 class="fw-bold">{{ nb_cours_publies }}</h3>
+            <small class="muted">Cours publiés</small>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card"><div class="card-body">
+            <div class="stat-icon mb-3"><i class="bi bi-card-checklist"></i></div>
+            <h3 class="fw-bold">{{ nb_inscriptions }}</h3>
+            <small class="muted">Inscriptions</small>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-4">
+        <div class="card"><div class="card-body">
+            <div class="stat-icon mb-3"><i class="bi bi-file-earmark-check"></i></div>
+            <h3 class="fw-bold">{{ nb_soumissions }}</h3>
+            <small class="muted">Soumissions</small>
+        </div></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="fw-bold mb-3">Toutes les formations</h5>
+
+        <form method="get" class="mb-3">
+            <div class="input-group">
+                <input name="q" value="{{ q }}" class="form-control"
+                       placeholder="Rechercher un cours, un étudiant ou un enseignant...">
+                <button class="btn btn-primary"><i class="bi bi-search"></i></button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead class="table-light">
+                    <tr><th>Cours</th><th>Enseignant</th><th>Statut</th><th>Inscrits</th><th></th></tr>
+                </thead>
+                <tbody>
+                {% for c in cours_stats %}
+                <tr>
+                    <td class="fw-bold">{{ c.titre }}</td>
+                    <td>{{ c.enseignant.get_full_name|default:c.enseignant.username }}</td>
+                    <td>{{ c.get_statut_display }}</td>
+                    <td><span class="badge text-bg-primary">{{ c.nb_inscrits }}</span></td>
+                    <td class="text-end">
+                        <form method="post" action="{% url 'cours-supprimer' c.pk %}"
+                              onsubmit="return confirm('Supprimer ce cours et tout son contenu ?');">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i> Supprimer
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center muted">Aucun cours disponible.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if q %}
+        <h5 class="fw-bold mt-4 mb-3">Utilisateurs trouvés</h5>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead class="table-light">
+                    <tr><th>Nom</th><th>Utilisateur</th><th>Email</th><th>Rôle</th></tr>
+                </thead>
+                <tbody>
+                {% for u in utilisateurs_trouves %}
+                <tr>
+                    <td>{{ u.get_full_name|default:"-" }}</td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.email|default:"-" }}</td>
+                    <td>{{ u.get_role_display }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center muted">Aucun utilisateur trouvé.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<a href="/admin/" class="btn btn-primary mt-3">Administration Django</a>
+
+{% endif %}
+{% endblock %}

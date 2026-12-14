@@ -1,0 +1,78 @@
+﻿{% extends 'base.html' %}
+{% block title %}Catalogue{% endblock %}
+{% block breadcrumb %}Catalogue des cours{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="page-title">Explorez nos formations</h2>
+    <p class="muted">Découvrez les cours disponibles et développez vos compétences.</p>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body d-flex align-items-center gap-3">
+        <i class="bi bi-search fs-4 text-primary"></i>
+        <input type="text" id="courseSearch" class="form-control" placeholder="Rechercher une formation...">
+    </div>
+</div>
+
+<div class="row g-3" id="courseList">
+    {% for c in cours_liste %}
+    <div class="col-md-6 col-xl-4 course-item">
+        <div class="card course-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="stat-icon"><i class="bi bi-journal-richtext"></i></div>
+                    {% if c.categorie %}
+                    <span class="badge text-bg-light">{{ c.categorie.nom }}</span>
+                    {% endif %}
+                </div>
+
+                <h5 class="fw-bold course-title">{{ c.titre }}</h5>
+                <p class="muted small">
+                    <i class="bi bi-person"></i>
+                    {{ c.enseignant.get_full_name|default:c.enseignant.username }}
+                </p>
+
+                <p class="text-secondary">
+                    {{ c.description|default:"Aucune description disponible."|truncatewords:22 }}
+                </p>
+
+                <div class="border-top pt-3 mt-3">
+                    {% if c.pk in inscrits %}
+                    <a href="{% url 'cours-suivre' c.pk %}" class="btn btn-success w-100">
+                        Accéder au cours <i class="bi bi-arrow-right"></i>
+                    </a>
+                    {% else %}
+                    <form method="post" action="{% url 'cours-inscription' c.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-primary w-100">
+                            S'inscrire <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card"><div class="card-body text-center py-5">
+            <i class="bi bi-journal-x display-4 text-primary"></i>
+            <h5 class="mt-3">Aucun cours publié</h5>
+            <p class="muted">Revenez plus tard pour découvrir les formations.</p>
+        </div></div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+document.getElementById('courseSearch').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    document.querySelectorAll('.course-item').forEach(function(item) {
+        item.style.display = item.innerText.toLowerCase().includes(query) ? '' : 'none';
+    });
+});
+</script>
+
+{% endblock %}
